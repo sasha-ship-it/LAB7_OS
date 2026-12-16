@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><title>EventHub — захист ЛР 7</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>:root{--bg:#0B0F1A;--bg2:#10162A;--panel:#151C31;--code:#070A12;--ink:#F1F5FB;--body:#AEB9CF;--muted:#7C88A3;
+--broker:#3DDBD9;--client:#A78BFA;--archive:#FBBF24;--bench:#FB7185;--shared:#7DD3FC;--acc:#7DD3FC}
+section{padding:128px;background:var(--bg);color:var(--ink);font-family:'Manrope',Arial,sans-serif;font-size:26px;line-height:1.4;display:flex;flex-direction:column}
+section.o-broker{--acc:#3DDBD9}
+section.o-client{--acc:#A78BFA}
+section.o-archive{--acc:#FBBF24}
+section.o-bench{--acc:#FB7185}
+section.alt{background:var(--bg2)}
+h1,h2,h3{margin:0;color:var(--ink)}
+h1{font-family:'Unbounded',Arial,sans-serif;font-size:80px;line-height:1.08;font-weight:700;letter-spacing:-1px}
+h2{font-family:'Manrope',Arial,sans-serif;font-size:50px;line-height:1.1;font-weight:800;letter-spacing:-1px}
+h3{font-family:'Manrope',Arial,sans-serif;font-size:30px;line-height:1.2;font-weight:800}
+p{margin:0;font-size:26px;color:var(--body)}
+.grad{background:linear-gradient(90deg,#3DDBD9,#A78BFA 55%,#FB7185);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#7DD3FC}
+.who{display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.chip{font-family:'Unbounded',Arial,sans-serif;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:var(--acc);color:#0B0F1A;padding:4px 16px;border-radius:8px}
+.name{font-size:26px;color:var(--ink);font-weight:700}
+.head{margin-bottom:28px}
+.num{position:absolute;top:96px;right:128px;width:260px;text-align:right;font-family:'Unbounded',Arial,sans-serif;font-size:24px;color:var(--muted);letter-spacing:2px}
+.glow{position:absolute;border-radius:50%;opacity:.16;filter:blur(90px)}
+.prog{position:absolute;left:0;bottom:0;height:10px;background:var(--acc)}
+.row{display:flex;gap:40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:20px}
+.win{background:var(--code);border:1px solid rgba(255,255,255,.10);border-radius:18px;display:flex;flex-direction:column;flex:1;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 22px;background:#0E1424;border-radius:18px 18px 0 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.dot{width:16px;height:16px;border-radius:50%}
+.d1{background:#FF5F57}.d2{background:#FEBC2E}.d3{background:#28C840}
+.fname{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;color:var(--acc);font-weight:700;margin-left:12px}
+.capt{font-size:24px;color:var(--muted);flex:1;text-align:right}
+.body{padding:20px 28px;display:flex;flex-direction:column}
+.body p,.code p{font-variant-ligatures:none;font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;line-height:1.3;color:#D6DEEB;white-space:pre}
+.api{color:#5EEAD4;font-weight:700}
+.sync{color:#FDBA74;font-weight:700}
+.cm{color:#6B7794}
+.str{color:#86EFAC}
+.kw{color:#C4B5FD}
+.code{background:var(--code);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column}
+.code .cap{font-family:'Manrope',Arial,sans-serif;color:var(--muted);white-space:normal;margin-bottom:8px}
+.side{width:500px;flex:none;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 26px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:28px;color:var(--acc)}
+.card.warn h3{color:#FB923C}
+.card p{font-size:24px}
+.badge{display:flex;align-items:center;background:#0E1424;border:2px solid var(--shared);border-radius:40px;padding:10px 22px}
+.badge p{font-size:24px;color:var(--ink);font-weight:700}
+.badge.to-broker{border-color:#3DDBD9}.badge.to-client{border-color:#A78BFA}.badge.to-archive{border-color:#FBBF24}.badge.to-bench{border-color:#FB7185}
+.mono{font-family:'JetBrains Mono',Courier New,monospace;color:#5EEAD4}
+table{border-collapse:collapse;width:100%}
+th{font-family:'Unbounded',Arial,sans-serif;font-size:24px;color:var(--acc);text-align:left;font-weight:600;border-bottom:2px solid var(--acc)}
+td{font-size:24px;color:var(--body);border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+td.k{color:var(--ink);font-weight:800}
+.foot{position:absolute;left:128px;bottom:52px;width:1400px;font-size:24px;color:var(--muted)}
+.tile{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px 28px;display:flex;flex-direction:column;gap:10px}
+.av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.av p{font-family:'Unbounded',Arial,sans-serif;font-size:26px;font-weight:700;color:#0B0F1A}
+.big{font-family:'Unbounded',Arial,sans-serif;font-size:64px;font-weight:800;line-height:1;color:var(--acc)}
+.pass{font-family:'Unbounded',Arial,sans-serif;font-size:24px;font-weight:700;color:#0B0F1A;background:#4ADE80;border-radius:8px;padding:2px 12px}
+.barv{height:40px;border-radius:8px}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.win,.side,.tile{animation:rise .55s ease-out both}
+.side{animation-delay:.2s}
+.barv{transform-origin:left;animation:grow .9s ease-out both;animation-delay:.3s}
+
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .35s}
+#stage>section.on{visibility:visible;opacity:1}
+#stage aside{display:none}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(11,15,26,.95);color:#F1F5FB;font:18px/1.45 Manrope,Arial;padding:14px 22px;border-top:2px solid #7DD3FC;display:none;z-index:8}
+#notes.on{display:block}
+.badge{cursor:pointer}.badge:hover{filter:brightness(1.3)}
+#hud{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;opacity:.25;transition:opacity .2s;z-index:9}
+#hud:hover{opacity:1}#hud button{font:16px Manrope,Arial;background:#151C31;color:#F1F5FB;border:1px solid #2A3557;border-radius:8px;padding:6px 12px;cursor:pointer}
+@media print{@page{size:1920px 1080px;margin:0}html,body{overflow:visible;height:auto}#hud{display:none}
+#stage{position:static;transform:none!important}#stage>section{position:relative;visibility:visible;opacity:1;page-break-after:always}}
+</style></head><body><div id="stage"><section id="cover" class="alt" style="padding:120px 128px">
+<div class="glow" style="width:900px;height:900px;left:-300px;top:-380px;background:#3DDBD9"></div>
+<div class="glow" style="width:800px;height:800px;right:-260px;bottom:-360px;background:#A78BFA"></div>
+<div style="display:flex;gap:40px;align-items:center;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:26px">
+<p class="chip" style="align-self:flex-start;background:#7DD3FC">ОС · ЛР № 7 · Варіант 1</p>
+<h1 class="grad" style="font-size:92px">EventHub</h1>
+<p style="font-family:'Unbounded',Arial,sans-serif;font-size:40px;line-height:1.2;color:#F1F5FB;width:880px">багатопроцесна служба подій та підписок</p>
+<p style="width:860px">Організація взаємодії між процесами · TCP loopback + анонімні канали Win32 · C++17, Windows 10/11, Winsock2</p>
+</div>
+<svg width="720" height="560" viewBox="0 0 720 560" aria-label="Схема: клієнти A, B, C з'єднані з Broker по TCP, Broker з'єднаний з Archive двома каналами, Archive пише events.csv" style="flex:none">
+<g stroke-width="4" fill="none">
+<path id="pa" d="M90 90 C220 90 220 280 330 280" stroke="#3DDBD9" opacity=".7"/>
+<path id="pb" d="M90 280 L330 280" stroke="#3DDBD9" opacity=".7"/>
+<path id="pc" d="M90 470 C220 470 220 280 330 280" stroke="#3DDBD9" opacity=".7"/>
+<path id="pp" d="M430 266 L590 266" stroke="#FBBF24" opacity=".8"/>
+<path d="M590 296 L430 296" stroke="#FBBF24" opacity=".8"/>
+<path d="M620 330 L620 450" stroke="#7C88A3" stroke-dasharray="8 8"/>
+</g>
+<g font-family="Unbounded, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<circle cx="70" cy="90" r="46" fill="#151C31" stroke="#A78BFA" stroke-width="4"/><text x="70" y="102" font-size="34" fill="#A78BFA">A</text>
+<circle cx="70" cy="280" r="46" fill="#151C31" stroke="#A78BFA" stroke-width="4"/><text x="70" y="292" font-size="34" fill="#A78BFA">B</text>
+<circle cx="70" cy="470" r="46" fill="#151C31" stroke="#A78BFA" stroke-width="4"/><text x="70" y="482" font-size="34" fill="#A78BFA">C</text>
+<circle cx="380" cy="280" r="78" fill="#0B0F1A" stroke="#3DDBD9" stroke-width="5"/><text x="380" y="290" font-size="26" fill="#3DDBD9">BROKER</text>
+<circle cx="620" cy="280" r="62" fill="#0B0F1A" stroke="#FBBF24" stroke-width="5"/><text x="620" y="288" font-size="20" fill="#FBBF24">ARCHIVE</text>
+<rect x="545" y="455" width="150" height="56" rx="10" fill="#151C31" stroke="#7C88A3" stroke-width="2"/><text x="620" y="491" font-size="18" fill="#F1F5FB" font-family="JetBrains Mono, monospace" font-weight="400">events.csv</text>
+</g>
+<g>
+<circle r="9" fill="#F1F5FB"><animateMotion dur="1.6s" repeatCount="3" fill="freeze"><mpath href="#pa"/></animateMotion></circle>
+<circle r="9" fill="#F1F5FB"><animateMotion dur="1.6s" begin=".5s" repeatCount="3" fill="freeze"><mpath href="#pb"/></animateMotion></circle>
+<circle r="9" fill="#F1F5FB"><animateMotion dur="1.6s" begin="1s" repeatCount="3" fill="freeze"><mpath href="#pc"/></animateMotion></circle>
+<circle r="9" fill="#FBBF24"><animateMotion dur="1.2s" begin=".8s" repeatCount="4" fill="freeze"><mpath href="#pp"/></animateMotion></circle>
+</g>
+</svg>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+<div class="tile" style="flex-direction:row;align-items:center;gap:18px"><div class="av" style="background:#3DDBD9"><p>ДО</p></div><div><h3 style="font-size:26px">Думіндяк Олександр</h3><p style="font-size:24px">broker.exe</p></div></div>
+<div class="tile" style="flex-direction:row;align-items:center;gap:18px"><div class="av" style="background:#A78BFA"><p>КО</p></div><div><h3 style="font-size:26px">Ковальчук Олександра</h3><p style="font-size:24px">client.exe</p></div></div>
+<div class="tile" style="flex-direction:row;align-items:center;gap:18px"><div class="av" style="background:#FBBF24"><p>ЯА</p></div><div><h3 style="font-size:26px">Ярема Анна</h3><p style="font-size:24px">archive.exe</p></div></div>
+<div class="tile" style="flex-direction:row;align-items:center;gap:18px"><div class="av" style="background:#FB7185"><p>ГБ</p></div><div><h3 style="font-size:26px">Гордій Богдан</h3><p style="font-size:24px">bench.exe</p></div></div>
+</div>
+<aside>Представляємо команду і ролі. Чотири окремі виконувані файли, кожен учасник відповідає за свій .cpp. Кольори учасників повторюються на їхніх слайдах.</aside>
+</section>
+<section id="arch">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Архітектура</p></div><h2>Карта взаємодії: 5+ процесів, два IPC</h2></div>
+<svg width="1664" height="440" viewBox="0 0 1664 440" aria-label="Схема процесів: клієнти A, B, C і bench з'єднані з Broker через TCP 127.0.0.1:50707; Broker з'єднаний з Archive двома анонімними каналами; Archive пише events.csv" style="flex:none">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3DDBD9"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FBBF24"/></marker></defs>
+<g fill="none" stroke-width="4">
+<path id="t1" d="M250 60 C420 60 420 200 600 200" stroke="#3DDBD9" marker-end="url(#ah)"/>
+<path id="t2" d="M250 180 L600 214" stroke="#3DDBD9" marker-end="url(#ah)"/>
+<path id="t3" d="M250 300 C420 300 420 228 600 228" stroke="#3DDBD9" marker-end="url(#ah)"/>
+<path d="M250 400 C420 400 420 244 600 244" stroke="#FB7185" stroke-dasharray="10 8" marker-end="url(#ah)"/>
+<path id="p1" d="M900 196 L1180 196" stroke="#FBBF24" marker-end="url(#am)"/>
+<path id="p2" d="M1180 250 L900 250" stroke="#FBBF24" marker-end="url(#am)"/>
+<path d="M1420 223 L1490 223" stroke="#7C88A3" marker-end="url(#ah)"/>
+</g>
+<g font-family="Manrope, Arial, sans-serif">
+<rect x="20" y="20" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="56" font-size="28" font-weight="800" fill="#F1F5FB">Client A</text><text x="44" y="86" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 276</text>
+<rect x="20" y="140" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="176" font-size="28" font-weight="800" fill="#F1F5FB">Client B</text><text x="44" y="206" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 284</text>
+<rect x="20" y="260" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="296" font-size="28" font-weight="800" fill="#F1F5FB">Client C</text><text x="44" y="326" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 292</text>
+<rect x="20" y="370" width="230" height="60" rx="16" fill="#151C31" stroke="#FB7185" stroke-width="3" stroke-dasharray="8 6"/><text x="44" y="408" font-size="24" font-weight="800" fill="#FB7185">bench L1…L10</text>
+<rect x="600" y="120" width="300" height="210" rx="22" fill="#0B0F1A" stroke="#3DDBD9" stroke-width="4"/>
+<text x="630" y="172" font-size="36" font-weight="800" fill="#3DDBD9" font-family="Unbounded, Arial, sans-serif">BROKER</text>
+<text x="630" y="206" font-size="22" fill="#AEB9CF" font-family="JetBrains Mono, monospace">PID 32</text>
+<text x="630" y="250" font-size="22" fill="#F1F5FB">accept → std::thread</text>
+<text x="630" y="282" font-size="22" fill="#F1F5FB">на кожного клієнта</text>
+<text x="630" y="314" font-size="22" fill="#F1F5FB">стан під g_state_mu</text>
+<rect x="1180" y="140" width="240" height="170" rx="22" fill="#0B0F1A" stroke="#FBBF24" stroke-width="4"/>
+<text x="1206" y="192" font-size="30" font-weight="800" fill="#FBBF24" font-family="Unbounded, Arial, sans-serif">ARCHIVE</text>
+<text x="1206" y="226" font-size="22" fill="#AEB9CF" font-family="JetBrains Mono, monospace">PID 264</text>
+<text x="1206" y="266" font-size="22" fill="#F1F5FB">дочірній процес</text>
+<text x="1206" y="294" font-size="22" fill="#F1F5FB">broker</text>
+<rect x="1490" y="180" width="170" height="86" rx="14" fill="#151C31" stroke="#7C88A3" stroke-width="2"/><text x="1510" y="216" font-size="22" fill="#F1F5FB" font-family="JetBrains Mono, monospace">events.csv</text><text x="1510" y="248" font-size="20" fill="#AEB9CF">flush → ACK</text>
+<text x="290" y="30" font-size="22" font-weight="800" fill="#3DDBD9">IPC 1 · TCP 127.0.0.1:50707 <tspan fill="#AEB9CF" font-weight="400">· REQ →  ← RES, EVT</tspan></text>
+<text x="930" y="176" font-size="22" font-weight="800" fill="#FBBF24">pipe 1 → stdin</text>
+<text x="930" y="284" font-size="22" font-weight="800" fill="#FBBF24">pipe 2 ← stdout</text>
+<text x="930" y="318" font-size="20" fill="#AEB9CF">IPC 2 · CreatePipe ×2</text>
+</g>
+<g>
+<circle r="8" fill="#F1F5FB"><animateMotion dur="1.4s" repeatCount="3" fill="freeze"><mpath href="#t1"/></animateMotion></circle>
+<circle r="8" fill="#F1F5FB"><animateMotion dur="1.4s" begin=".4s" repeatCount="3" fill="freeze"><mpath href="#t2"/></animateMotion></circle>
+<circle r="8" fill="#F1F5FB"><animateMotion dur="1.4s" begin=".8s" repeatCount="3" fill="freeze"><mpath href="#t3"/></animateMotion></circle>
+<circle r="8" fill="#FBBF24"><animateMotion dur="1s" begin="1s" repeatCount="4" fill="freeze"><mpath href="#p1"/></animateMotion></circle>
+<circle r="8" fill="#FBBF24"><animateMotion dur="1s" begin="1.5s" repeatCount="4" fill="freeze"><mpath href="#p2"/></animateMotion></circle>
+</g>
+</svg>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px">
+<div class="card"><h3 style="color:#3DDBD9">Чому TCP loopback</h3><p>Клієнти — незалежні процеси. Потрібні постійні двобічні з’єднання, кілька клієнтів одночасно та push від сервера. Слухаємо лише 127.0.0.1.</p></div>
+<div class="card"><h3 style="color:#FBBF24">Чому анонімні канали</h3><p>Archive — дочірній процес broker: один писач, один читач, «команда → ACK». Падіння Archive одразу видно як ERROR_BROKEN_PIPE.</p></div>
+</div>
+<p class="foot">PID — із тестового прогону T1; на кожному запуску вони інші</p>
+<p class="num">02 / 17</p>
+<div class="prog" style="width:226px"></div>
+<aside>Показуємо 5 процесів. Два різні механізми IPC: TCP між незалежними процесами та анонімні канали між батьком і дочірнім процесом.</aside>
+</section>
+<section id="protocol">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Протокол</p></div><h2>Текстові кадри «;» + «\n» поверх потоку TCP</h2></div>
+<div class="row">
+<div style="flex:1">
+<table>
+<tr><th style="width:360px">REQ;id;cid;…</th><th>Відповідь</th></tr>
+<tr><td class="k mono">HELLO</td><td>RES;id;OK;WELCOME · зайнятий id → ERR;DUPLICATE</td></tr>
+<tr><td class="k mono">SUB / UNSUB;topic</td><td>OK;SUBSCRIBED / UNSUBSCRIBED (TEMP, BUILD)</td></tr>
+<tr><td class="k mono">PUB;eid;topic;val</td><td>OK;PUBLISHED;eid, потім підписникам EVT;EVENT;…</td></tr>
+<tr><td class="k mono">STATS</td><td>OK;TEMP=n,BUILD=n,SUBS=n</td></tr>
+<tr><td class="k mono">PROBE;token</td><td>OK;token (через Archive) · ERR;HELPER_ERROR</td></tr>
+<tr><td class="k mono">QUIT</td><td>OK;BYE, сокет закривається</td></tr>
+<tr><td class="k">Помилки</td><td>UNKNOWN_OP · BAD_REQUEST · BAD_STATE · DUPLICATE · BUSY · HELPER_ERROR</td></tr>
+</table>
+<p style="margin-top:18px;font-size:24px">REQ ≤ 512 байт · RES/EVT ≤ 4096 байт · довший кадр → RES;0;ERR;BAD_REQUEST</p>
+</div>
+<div class="side" style="width:600px">
+<div class="code">
+<p class="cap">Один send() ≠ один recv(): кадри склеюються й рвуться</p>
+<p><span class="cm">// recv #1</span></p>
+<p><span class="str">"REQ;3;A;PUB;E1;"</span></p>
+<p><span class="cm">// recv #2</span></p>
+<p><span class="str">"TEMP;21\nREQ;4;A;STATS\n"</span></p>
+<p><span class="cm">// buf.find('\n') → два кадри:</span></p>
+<p>REQ;3;A;PUB;E1;TEMP;21</p>
+<p>REQ;4;A;STATS</p>
+</div>
+<div class="card"><h3>Рішення</h3><p>Накопичуємо байти в буфері, виділяємо рядки до <span class="mono">'\n'</span>, залишок зберігаємо. Відправка — циклічний <span class="mono">send_all</span>.</p></div>
+<div class="badge to-client"><p>↗ Реалізація framing → Слайд 7</p></div>
+</div>
+</div>
+<p class="num">03 / 17</p>
+<div class="prog" style="width:339px"></div>
+<aside>TCP не зберігає межі повідомлень. Тому буферизація до LF і повторення send до повної передачі.</aside>
+</section>
+<section id="team" class="alt">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Команда</p></div><h2>Один модуль — один учасник</h2></div>
+<div class="col" style="gap:16px"><div class="tile" style="flex-direction:row;align-items:center;gap:28px;padding:20px 28px">
+<div class="av" style="background:#3DDBD9"><p>ДО</p></div>
+<div style="width:300px"><h3 style="font-size:28px">Думіндяк Олександр</h3><p class="mono" style="color:#3DDBD9;font-size:24px">broker.cpp</p></div>
+<p style="flex:1;font-size:24px">WSAStartup, WSASocketW, accept, CreatePipe, SetHandleInformation, CreateProcessW, ReadFile/WriteFile, SO_SNDTIMEO</p>
+<p style="width:360px;font-size:24px;color:#F1F5FB">T1 IPC · T3 конкурентність · T6 падіння помічника</p>
+</div><div class="tile" style="flex-direction:row;align-items:center;gap:28px;padding:20px 28px">
+<div class="av" style="background:#A78BFA"><p>КО</p></div>
+<div style="width:300px"><h3 style="font-size:28px">Ковальчук Олександра</h3><p class="mono" style="color:#A78BFA;font-size:24px">client.cpp</p></div>
+<p style="flex:1;font-size:24px">socket, connect, send/recv, closesocket, std::thread, std::condition_variable</p>
+<p style="width:360px;font-size:24px;color:#F1F5FB">T2 push без POLL · T4 RAW · T5 ABRUPT</p>
+</div><div class="tile" style="flex-direction:row;align-items:center;gap:28px;padding:20px 28px">
+<div class="av" style="background:#FBBF24"><p>ЯА</p></div>
+<div style="width:300px"><h3 style="font-size:28px">Ярема Анна</h3><p class="mono" style="color:#FBBF24;font-size:24px">archive.cpp</p></div>
+<p style="flex:1;font-size:24px">stdin/stdout як кінці каналів, _setmode(_O_BINARY), cout.flush(), ofstream::flush()</p>
+<p style="width:360px;font-size:24px;color:#F1F5FB">T2 events.csv · T6 EOF і завершення</p>
+</div><div class="tile" style="flex-direction:row;align-items:center;gap:28px;padding:20px 28px">
+<div class="av" style="background:#FB7185"><p>ГБ</p></div>
+<div style="width:300px"><h3 style="font-size:28px">Гордій Богдан</h3><p class="mono" style="color:#FB7185;font-size:24px">bench.cpp · run_tests.py</p></div>
+<p style="flex:1;font-size:24px">OpenProcess, GetProcessTimes, GetProcessMemoryInfo, steady_clock</p>
+<p style="width:360px;font-size:24px;color:#F1F5FB">T7 навантаження · організація T1–T6</p>
+</div></div>
+<p style="margin-top:24px;font-size:24px">Спільно: контракт у README.md, звіт, журнали <span class="mono">journal_&lt;role&gt;_&lt;pid&gt;.csv</span></p>
+<p class="num">04 / 17</p>
+<div class="prog" style="width:452px"></div>
+<aside>Кожен учасник пояснює свій файл і свої API. Слайди 5–12 — по два на кожного, у кольорі учасника.</aside>
+</section>
+<section id="broker1" class="o-broker">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#3DDBD9"></div>
+<div class="head"><div class="who"><p class="chip">Broker, ч. 1</p><p class="name">Думіндяк Олександр</p></div><h2>Запуск Archive через два анонімні канали</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">broker.cpp</p><p class="capt">ArchiveLink::start() — перевірки результатів скорочено</p></div>
+<div class="body">
+<p>SECURITY_ATTRIBUTES sa{};</p>
+<p>sa.nLength = sizeof(sa);</p>
+<p>sa.bInheritHandle = <span class="kw">TRUE</span>;          <span class="cm">// дочірні кінці успадковуються</span></p>
+<p><span class="api">CreatePipe</span>(&amp;childIn,  &amp;parentOut, &amp;sa, 0);   <span class="cm">// broker -&gt; archive</span></p>
+<p><span class="api">CreatePipe</span>(&amp;parentIn, &amp;childOut,  &amp;sa, 0);   <span class="cm">// archive -&gt; broker</span></p>
+<p><span class="api">SetHandleInformation</span>(parentOut, <span class="api">HANDLE_FLAG_INHERIT</span>, 0);</p>
+<p><span class="api">SetHandleInformation</span>(parentIn,  <span class="api">HANDLE_FLAG_INHERIT</span>, 0);</p>
+<p>STARTUPINFOW si{};  si.cb = sizeof(si);</p>
+<p>si.dwFlags    = <span class="api">STARTF_USESTDHANDLES</span>;</p>
+<p>si.hStdInput  = childIn;    si.hStdOutput = childOut;</p>
+<p>si.hStdError  = <span class="api">GetStdHandle</span>(<span class="api">STD_ERROR_HANDLE</span>);</p>
+<p>BOOL ok = <span class="api">CreateProcessW</span>(<span class="kw">nullptr</span>, cmdline.data(), <span class="kw">nullptr</span>,</p>
+<p>            <span class="kw">nullptr</span>, <span class="kw">TRUE</span> /*bInheritHandles*/, 0, <span class="kw">nullptr</span>,</p>
+<p>            <span class="kw">nullptr</span>, &amp;si, &amp;pi);</p>
+<p><span class="api">CloseHandle</span>(childIn);  <span class="api">CloseHandle</span>(childOut);  <span class="cm">// копії дитини</span></p>
+<p><span class="api">CloseHandle</span>(pi.hThread);  hProcess_ = pi.hProcess;</p>
+</div>
+</div>
+<div class="side">
+<div class="card warn"><h3>Чому закриваємо childIn / childOut</h3><p>Поки broker тримає копію кінця запису <span class="mono">childOut</span>, канал «живий» навіть після смерті Archive: ReadFile ніколи не поверне ERROR_BROKEN_PIPE, і broker зависне (T6).</p></div>
+<div class="card ok"><h3>Чому знімаємо успадкування</h3><p><span class="mono">parentOut</span> і <span class="mono">parentIn</span> лишаються тільки в broker. Інакше Archive тримав би власний кінець запису й не отримав би EOF.</p></div>
+<div class="badge to-archive"><p>↗ parentOut → stdin Archive → Слайд 9</p></div><div class="badge to-archive"><p>↗ childOut ← stdout Archive → Слайд 9</p></div>
+</div>
+</div>
+<p class="num">05 / 17</p>
+<div class="prog" style="width:565px"></div>
+<aside>Два CreatePipe, зняття успадкування з батьківських кінців, CreateProcessW з STARTF_USESTDHANDLES, закриття дочірніх копій. Archive запускається ДО створення сокетів, а сокети мають WSA_FLAG_NO_HANDLE_INHERIT.</aside>
+</section>
+<section id="broker2" class="o-broker">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#3DDBD9"></div>
+<div class="head"><div class="who"><p class="chip">Broker, ч. 2</p><p class="name">Думіндяк Олександр</p></div><h2>PUB: конкурентність, маршрутизація, захист від збоїв</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">broker.cpp</p><p class="capt">op_pub() і send_line() — скорочено</p></div>
+<div class="body">
+<p>{ std::<span class="sync">lock_guard</span>&lt;std::<span class="sync">mutex</span>&gt; lk(<span class="sync">g_state_mu</span>);</p>
+<p>  <span class="kw">if</span> (g_accepted.count(id)) <span class="kw">return</span> reply(<span class="str">"ERR;DUPLICATE"</span>);</p>
+<p>  <span class="kw">if</span> (g_pending.count(id))  <span class="kw">return</span> reply(<span class="str">"ERR;BUSY"</span>);</p>
+<p>  g_pending.insert(id); }</p>
+<p><span class="kw">auto</span> r = g_archive.store(id, topic, value); <span class="cm">// pipe БЕЗ g_state_mu</span></p>
+<p>{ std::<span class="sync">lock_guard</span>&lt;std::<span class="sync">mutex</span>&gt; lk(<span class="sync">g_state_mu</span>);</p>
+<p>  g_pending.erase(id);</p>
+<p>  <span class="kw">if</span> (r != Reply::Ack) <span class="kw">return</span> reply(<span class="str">"ERR;HELPER_ERROR"</span>);</p>
+<p>  g_accepted.insert(id);  ++g_counts[topic];</p>
+<p>  /* знімок підписників теми -&gt; targets */ }</p>
+<p>reply(<span class="str">"OK;PUBLISHED;"</span> + id);</p>
+<p><span class="kw">for</span> (<span class="kw">auto</span>&amp; t : targets) send_line(*t, evt, <span class="str">"EVT"</span>);</p>
+<p><span class="kw">bool</span> send_line(Session&amp; s, <span class="kw">const</span> std::string&amp; line, ...) {</p>
+<p>  std::<span class="sync">lock_guard</span>&lt;std::<span class="sync">mutex</span>&gt; lk(s.<span class="sync">write_mu</span>);   <span class="cm">// write_mutex</span></p>
+<p>  <span class="kw">if</span> (send_all(s.sock, line + <span class="str">"\n"</span>)) <span class="kw">return</span> <span class="kw">true</span>;</p>
+<p>  <span class="api">shutdown</span>(s.sock, <span class="api">SD_BOTH</span>);  <span class="cm">// SO_SNDTIMEO = 2000 мс вичерпано</span></p>
+</div>
+</div>
+<div class="side">
+<div class="badge to-archive"><p>↗ WriteFile("STORE;…") → stdin Archive → Слайд 10</p></div><div class="badge to-client"><p>↗ send("EVT;…") → recv у reader_thread → Слайд 8</p></div>
+<div class="card warn"><h3>Падіння Archive</h3><p>ReadFile → ERROR_BROKEN_PIPE або WriteFile error 232 → журнал HELPER_FAIL → клієнту <span class="mono">ERR;HELPER_ERROR</span>. Archive мовчить понад 5 с: watchdog завершує процес.</p></div>
+<div class="card ok"><h3>Повільний клієнт</h3><p>SO_SNDTIMEO = 2000 мс: якщо send не встигає, сеанс від'єднується із записом SLOW_CLIENT_DISCONNECT.</p></div>
+</div>
+</div>
+<p class="num">06 / 17</p>
+<div class="prog" style="width:678px"></div>
+<aside>Три м’ютекси: g_state_mu (стан, без I/O під ним), pipe_mu (один запит у каналі), write_mu на кожен сокет. Обмін з Archive — без g_state_mu, інакше всі клієнти чекали б на канал.</aside>
+</section>
+<section id="client1" class="o-client">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#A78BFA"></div>
+<div class="head"><div class="who"><p class="chip">Client, ч. 1</p><p class="name">Ковальчук Олександра</p></div><h2>Підключення, framing і протокол команд</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">client.cpp</p><p class="capt">підключення, HELLO, send_all, framing — скорочено</p></div>
+<div class="body">
+<p>SOCKET s = <span class="api">socket</span>(AF_INET, SOCK_STREAM, IPPROTO_TCP);</p>
+<p><span class="api">inet_pton</span>(AF_INET, <span class="str">"127.0.0.1"</span>, &amp;addr.sin_addr);</p>
+<p><span class="api">connect</span>(s, reinterpret_cast&lt;sockaddr*&gt;(&amp;addr), sizeof(addr));</p>
+<p>request(s, <span class="str">"1"</span>, <span class="str">"HELLO"</span>, <span class="str">"REQ;1;"</span> + g_id + <span class="str">";HELLO"</span>, reply);</p>
+<p><span class="kw">bool</span> send_all(SOCKET s, <span class="kw">const</span> std::string&amp; data) {</p>
+<p>  <span class="kw">const</span> char* p = data.data();</p>
+<p>  <span class="kw">int</span> left = static_cast&lt;<span class="kw">int</span>&gt;(data.size());</p>
+<p>  <span class="kw">while</span> (left &gt; 0) {</p>
+<p>    <span class="kw">int</span> n = <span class="api">send</span>(s, p, left, 0);</p>
+<p>    <span class="kw">if</span> (n == SOCKET_ERROR || n == 0) <span class="kw">return</span> <span class="kw">false</span>;</p>
+<p>    p += n;  left -= n;              <span class="cm">// часткова передача</span></p>
+<p>  }</p>
+<p>  <span class="kw">return</span> <span class="kw">true</span>; }</p>
+<p>buf.append(chunk, n);                <span class="cm">// після кожного recv()</span></p>
+<p><span class="kw">while</span> ((pos = buf.find(<span class="str">'\n'</span>)) != std::string::npos) {</p>
+<p>  std::string line = buf.substr(0, pos);   <span class="cm">// цілий кадр</span></p>
+<p>  buf.erase(0, pos + 1); }                 <span class="cm">// залишок чекає</span></p>
+</div>
+</div>
+<div class="side">
+<div class="badge to-broker"><p>↗ REQ;1;A;HELLO → client_thread broker → Слайд 6</p></div>
+<div class="card ok"><h3>RAW &lt;рядок&gt; (T4)</h3><p>Надсилає рядок як є, без перевірки: <span class="mono">RAW REQ;7;A;FOO</span> → ERR;UNKNOWN_OP, <span class="mono">RAW hello world</span> → RES;0;ERR;BAD_REQUEST.</p></div>
+<div class="card warn"><h3>ABRUPT (T5)</h3><p><span class="mono">closesocket(s); std::_Exit(0);</span> — обрив без QUIT. Broker бачить recv == 0 і очищає підписки.</p></div>
+<div class="card"><h3>Скрипт</h3><p><span class="mono">client.exe --port 50707 --id A --script cmds.txt</span>; кінець вводу = QUIT.</p></div>
+</div>
+</div>
+<p class="num">07 / 17</p>
+<div class="prog" style="width:791px"></div>
+<aside>HELLO іде першим з request_id 1, далі id зростають від 2. send може передати частину буфера — тому цикл. recv може повернути пів кадру або два кадри — тому буфер до \n.</aside>
+</section>
+<section id="client2" class="o-client">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#A78BFA"></div>
+<div class="head"><div class="who"><p class="chip">Client, ч. 2</p><p class="name">Ковальчук Олександра</p></div><h2>Два потоки: миттєвий push без POLL</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">client.cpp</p><p class="capt">reader_thread() і очікування RES — скорочено</p></div>
+<div class="body">
+<p><span class="kw">void</span> reader_thread(SOCKET s) {</p>
+<p>  <span class="kw">for</span> (;;) {</p>
+<p>    <span class="kw">int</span> n = <span class="api">recv</span>(s, chunk, sizeof(chunk), 0);</p>
+<p>    <span class="kw">if</span> (n &lt;= 0) { std::<span class="sync">lock_guard</span>&lt;std::<span class="sync">mutex</span>&gt; lk(<span class="sync">g_mu</span>);</p>
+<p>      g_closed = <span class="kw">true</span>;  <span class="sync">g_cv</span>.<span class="sync">notify_all</span>();  <span class="kw">return</span>; }</p>
+<p>    /* ... виділення рядків до <span class="str">'\n'</span> ... */</p>
+<p>    <span class="kw">if</span> (line.rfind(<span class="str">"EVT;"</span>, 0) == 0) {</p>
+<p>      print(<span class="str">"[PUSH] "</span> + line);           <span class="cm">// одразу, без POLL</span></p>
+<p>    } <span class="kw">else</span> <span class="kw">if</span> (line.rfind(<span class="str">"RES;"</span>, 0) == 0) {</p>
+<p>      std::<span class="sync">lock_guard</span>&lt;std::<span class="sync">mutex</span>&gt; lk(<span class="sync">g_mu</span>);</p>
+<p>      g_reply = line;  g_have_reply = <span class="kw">true</span>;</p>
+<p>      <span class="sync">g_cv</span>.<span class="sync">notify_all</span>();                 <span class="cm">// будимо основний потік</span></p>
+<p>    }</p>
+<p>  }</p>
+<p>}</p>
+<p><span class="cm">// основний потік: один незавершений REQ, тайм-аут 10 с</span></p>
+<p><span class="sync">g_cv</span>.<span class="sync">wait_for</span>(lk, std::chrono::milliseconds(kTimeoutMs),</p>
+<p>              [] { <span class="kw">return</span> g_have_reply || g_closed; });</p>
+</div>
+</div>
+<div class="side">
+<div class="badge to-broker"><p>↗ EVT;EVENT;… надсилає op_pub → Слайд 6</p></div>
+<div class="card warn"><h3>Чому не один потік</h3><p>Основний потік блокується в <span class="mono">std::getline</span>, чекаючи клавіатуру. Подія E1 лежала б у буфері сокета, доки користувач не натисне Enter.</p></div>
+<div class="card ok"><h3>Два потоки</h3><p>reader_thread завжди в recv: EVT друкується миттєво, а RES передається через mutex + condition_variable. Тайм-аут 10 с → «результат невідомий», без автоповтору.</p></div>
+</div>
+</div>
+<p class="num">08 / 17</p>
+<div class="prog" style="width:904px"></div>
+<aside>Розгалуження за префіксом EVT; / RES;. Якщо сервер розірвав з’єднання, recv повертає 0, прапорець g_closed будить очікування.</aside>
+</section>
+<section id="archive1" class="o-archive">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#FBBF24"></div>
+<div class="head"><div class="who"><p class="chip">Archive, ч. 1</p><p class="name">Ярема Анна</p></div><h2>Внутрішній IPC через перенаправлені stdin / stdout</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">archive.cpp</p><p class="capt">головний цикл і reply() — скорочено</p></div>
+<div class="body">
+<p><span class="api">_setmode</span>(<span class="api">_fileno</span>(stdout), <span class="api">_O_BINARY</span>);   <span class="cm">// без "\r\n" у каналі</span></p>
+<p><span class="api">_setmode</span>(<span class="api">_fileno</span>(stdin),  <span class="api">_O_BINARY</span>);</p>
+<p>std::cerr &lt;&lt; <span class="str">"[archive] started, PID "</span> &lt;&lt; g_pid &lt;&lt; std::endl;</p>
+<p>std::string line;</p>
+<p><span class="kw">while</span> (std::<span class="api">getline</span>(std::cin, line)) {  <span class="cm">// stdin = pipe від broker</span></p>
+<p>  <span class="kw">if</span> (!line.empty() &amp;&amp; line.back() == <span class="str">'\r'</span>) line.pop_back();</p>
+<p>  <span class="kw">auto</span> f = split(line, <span class="str">';'</span>);</p>
+<p>  <span class="kw">if</span> (f[0] == <span class="str">"PROBE"</span> &amp;&amp; f.size() == 2) {</p>
+<p>    reply(<span class="str">"ACK;"</span> + f[1]);  <span class="kw">continue</span>; }</p>
+<p>  <span class="kw">if</span> (f[0] == <span class="str">"STORE"</span> &amp;&amp; f.size() == 4) { /* Слайд 10 */ }</p>
+<p>  reply(<span class="str">"ERR;BAD_REQUEST"</span>);</p>
+<p>}</p>
+<p><span class="kw">void</span> reply(<span class="kw">const</span> std::string&amp; line) {</p>
+<p>  std::cout &lt;&lt; line &lt;&lt; <span class="str">'\n'</span>;             <span class="cm">// stdout = pipe до broker</span></p>
+<p>  std::cout.<span class="api">flush</span>();      <span class="cm">// без flush ACK застрягне в буфері CRT</span></p>
+<p>}</p>
+</div>
+</div>
+<div class="side">
+<div class="badge"><p>↗ ← parentOut зі Слайду 5: WriteFile broker → stdin</p></div><div class="badge to-broker"><p>↗ stdout → ReadFile(parentIn) у broker → Слайд 6</p></div>
+<div class="card ok"><h3>stdout — лише протокол</h3><p>Тільки ACK;… та ERR;…. Будь-який зайвий рядок broker прочитав би як відповідь і позначив би канал зламаним.</p></div>
+<div class="card"><h3>stderr — діагностика</h3><p>PID, старт і фініш ідуть у консоль: hStdError = GetStdHandle(STD_ERROR_HANDLE).</p></div>
+</div>
+</div>
+<p class="num">09 / 17</p>
+<div class="prog" style="width:1016px"></div>
+<aside>Archive не знає, що працює з каналом: для нього це звичайні cin/cout. Двійковий режим прибирає перетворення \n у \r\n.</aside>
+</section>
+<section id="archive2" class="o-archive">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#FBBF24"></div>
+<div class="head"><div class="who"><p class="chip">Archive, ч. 2</p><p class="name">Ярема Анна</p></div><h2>Дедуплікація і гарантований запис у events.csv</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">archive.cpp</p><p class="capt">обробка STORE і завершення — скорочено</p></div>
+<div class="body">
+<p>std::ofstream events(out_path, std::ios::app | std::ios::binary);</p>
+<p>events.seekp(0, std::ios::end);</p>
+<p><span class="kw">if</span> (events.tellp() == 0)                 <span class="cm">// заголовок лише раз</span></p>
+<p>  events &lt;&lt; <span class="str">"event_id,topic,value,timestamp_ms\n"</span>;</p>
+<p>std::set&lt;std::string&gt; stored;           <span class="cm">// дедуплікація в пам'яті</span></p>
+<p><span class="kw">if</span> (stored.count(id)) {                  <span class="cm">// повторний event_id</span></p>
+<p>  jlog(id, <span class="str">"STORE"</span>, <span class="str">"DUPLICATE"</span>);</p>
+<p>  reply(<span class="str">"ERR;DUPLICATE"</span>);  <span class="kw">continue</span>; }</p>
+<p>events &lt;&lt; id &lt;&lt; <span class="str">','</span> &lt;&lt; f[2] &lt;&lt; <span class="str">','</span> &lt;&lt; f[3] &lt;&lt; <span class="str">','</span></p>
+<p>       &lt;&lt; now_ms() &lt;&lt; <span class="str">'\n'</span>;</p>
+<p>events.<span class="api">flush</span>();                          <span class="cm">// СПЕРШУ дані у файл...</span></p>
+<p>stored.insert(id);</p>
+<p>reply(<span class="str">"ACK;"</span> + id);                      <span class="cm">// ...ЛИШЕ ПОТІМ ACK</span></p>
+<p><span class="cm">// getline повернув false = broker закрив канал (EOF)</span></p>
+<p>events.close();</p>
+<p>jlog(<span class="str">"stored="</span> + std::to_string(stored.size()), <span class="str">"EXIT"</span>, <span class="str">"EOF"</span>);</p>
+<p><span class="kw">return</span> 0;</p>
+</div>
+</div>
+<div class="side">
+<div class="badge to-broker"><p>↗ ACK;E1 → op_pub → RES;…;OK;PUBLISHED → Слайд 6</p></div>
+<div class="code"><p class="cap">events.csv після сценарію (рядки під заголовком event_id,topic,value,timestamp_ms)</p>
+<p>E1,TEMP,21,1797432722905</p>
+<p>E2,BUILD,OK,1797432722906</p>
+<p>E3,TEMP,23,1797432722907</p>
+<p>E4,TEMP,25,1797432722953</p></div>
+<div class="card ok"><h3>Гарантія</h3><p>Якщо broker отримав ACK, рядок уже в файлі. Подію без ACK broker не вважає прийнятою.</p></div>
+</div>
+</div>
+<p class="num">10 / 17</p>
+<div class="prog" style="width:1129px"></div>
+<aside>Порядок flush → ACK — головне. EOF у stdin означає, що broker закрив свій кінець каналу: файл закривається, код виходу 0, broker бачить його через GetExitCodeProcess.</aside>
+</section>
+<section id="bench1" class="o-bench">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#FB7185"></div>
+<div class="head"><div class="who"><p class="chip">Bench, ч. 1</p><p class="name">Гордій Богдан</p></div><h2>Генератор навантаження T7 і бар’єр старту</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">bench.cpp</p><p class="capt">потоки L1…LN, бар’єр і RTT — скорочено</p></div>
+<div class="body">
+<p>threads.emplace_back([&amp;, i] {</p>
+<p>  { std::<span class="sync">unique_lock</span>&lt;std::<span class="sync">mutex</span>&gt; lk(<span class="sync">mu</span>);</p>
+<p>    ++waiting;  <span class="sync">cv</span>.<span class="sync">notify_all</span>();</p>
+<p>    <span class="sync">cv</span>.<span class="sync">wait</span>(lk, [&amp;] { <span class="kw">return</span> go; }); }       <span class="cm">// бар'єр старту</span></p>
+<p>  <span class="kw">for</span> (<span class="kw">int</span> j = 1; j &lt;= m; ++j) {              <span class="cm">// M = 50 PROBE</span></p>
+<p>    std::string token = <span class="str">"tok_"</span> + std::to_string(i + 1)</p>
+<p>                      + <span class="str">"_"</span> + std::to_string(j);</p>
+<p>    <span class="kw">auto</span> t0 = Clock::now();                   <span class="cm">// steady_clock</span></p>
+<p>    <span class="kw">bool</span> ok = c.roundtrip(rid, <span class="str">"REQ;"</span> + rid + <span class="str">";"</span> + c.id</p>
+<p>                + <span class="str">";PROBE;"</span> + token, reply)</p>
+<p>              &amp;&amp; reply == <span class="str">"RES;"</span> + rid + <span class="str">";OK;"</span> + token;</p>
+<p>    <span class="kw">auto</span> t1 = Clock::now();</p>
+<p>    <span class="kw">if</span> (ok) { ++st.ok;  st.rtt_sum_ms += std::chrono::</p>
+<p>        duration&lt;<span class="kw">double</span>, std::milli&gt;(t1 - t0).count(); }</p>
+<p>    <span class="kw">else</span> ++st.err; }</p>
+<p>  st.end = Clock::now(); });</p>
+<p><span class="kw">double</span> cpu0 = server_cpu_ms(hServer);  t_start = Clock::now();</p>
+<p>go = <span class="kw">true</span>;  <span class="sync">cv</span>.<span class="sync">notify_all</span>();               <span class="cm">// старт серії</span></p>
+</div>
+</div>
+<div class="side">
+<div class="card"><h3>Підготовка (поза таймером)</h3><p>N з’єднань, <span class="mono">REQ;1;L&lt;i&gt;;HELLO</span> → WELCOME від усіх; потоки чекають на бар’єрі, поки <span class="mono">waiting == n</span>.</p></div>
+<div class="card ok"><h3>Серія</h3><p>Кожен L&lt;i&gt; надсилає 50 PROBE з різними token; наступний — лише після повної відповіді. Успіх = точний <span class="mono">RES;id;OK;token</span>, інакше (чи тайм-аут 10 с) — помилка.</p></div>
+<div class="card"><h3>T_end</h3><p>Найпізніший <span class="mono">st.end</span>; RTT рахуємо лише для успішних запитів.</p></div><div class="badge to-broker"><p>↗ PROBE проходить обидва IPC: TCP → broker → pipe → Archive (Слайди 6, 9)</p></div>
+</div>
+</div>
+<p class="num">11 / 17</p>
+<div class="prog" style="width:1242px"></div>
+<aside>HELLO і QUIT не входять у вимірювання. Бар’єр гарантує, що всі N клієнтів стартують одночасно після того, як знято початковий CPU сервера.</aside>
+</section>
+<section id="bench2" class="o-bench">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#FB7185"></div>
+<div class="head"><div class="who"><p class="chip">Bench, ч. 2</p><p class="name">Гордій Богдан</p></div><h2>Профілювання CPU та RAM процесу broker</h2></div>
+<div class="row">
+<div class="win">
+<div class="bar"><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><p class="fname">bench.cpp</p><p class="capt">метрики процесу broker — скорочено</p></div>
+<div class="body">
+<p>HANDLE hServer = <span class="api">OpenProcess</span>(<span class="api">PROCESS_QUERY_LIMITED_INFORMATION</span></p>
+<p>                             | <span class="api">PROCESS_VM_READ</span>, <span class="kw">FALSE</span>, server_pid);</p>
+<p><span class="kw">double</span> server_cpu_ms(HANDLE h) {</p>
+<p>  FILETIME c, e, k, u;                       <span class="cm">// одиниці по 100 нс</span></p>
+<p>  <span class="kw">if</span> (!h || !<span class="api">GetProcessTimes</span>(h, &amp;c, &amp;e, &amp;k, &amp;u)) <span class="kw">return</span> -1;</p>
+<p>  <span class="kw">return</span> filetime_ms(k) + filetime_ms(u);    <span class="cm">// kernel + user</span></p>
+<p>}</p>
+<p><span class="kw">long</span> <span class="kw">long</span> server_ram_kb(HANDLE h) {</p>
+<p>  PROCESS_MEMORY_COUNTERS pmc{};  pmc.cb = sizeof(pmc);</p>
+<p>  <span class="kw">if</span> (!h || !<span class="api">GetProcessMemoryInfo</span>(h, &amp;pmc, sizeof(pmc))) <span class="kw">return</span> -1;</p>
+<p>  <span class="kw">return</span> static_cast&lt;<span class="kw">long</span> <span class="kw">long</span>&gt;(pmc.WorkingSetSize / 1024);</p>
+<p>}</p>
+<p><span class="cm">// після join() усіх потоків, але ДО QUIT:</span></p>
+<p><span class="kw">double</span> cpu1 = server_cpu_ms(hServer);</p>
+<p><span class="kw">long</span> <span class="kw">long</span> ram_kb = server_ram_kb(hServer);</p>
+<p><span class="kw">double</span> dcpu = cpu1 - cpu0;</p>
+<p><span class="kw">double</span> cpu_pct = 100.0 * dcpu / (T * 1000.0);</p>
+</div>
+</div>
+<div class="side">
+<div class="card ok"><h3>Порядок вимірювання</h3><p>cpu0 → старт серії → join() → <b>cpu1 і WorkingSetSize</b> → QUIT і closesocket. Пам’ять знімаємо, поки з’єднання ще відкриті.</p></div>
+<div class="card"><h3>Формула</h3><p><span class="mono">CPU% = 100 × ΔCPU / T</span> в однакових одиницях; на кількох ядрах може перевищувати 100%.</p></div>
+<div class="card warn"><h3>Похибка</h3><p>GetProcessTimes оновлюється квантами планувальника (≈10–16 мс), а серія триває десятки мс. Тому вимірюємо 3 рази й усереднюємо.</p></div><div class="badge to-bench"><p>↗ Результати → bench_results.csv → Слайд 16</p></div>
+</div>
+</div>
+<p class="num">12 / 17</p>
+<div class="prog" style="width:1355px"></div>
+<aside>OpenProcess з мінімальними правами. FILETIME — у 100-наносекундних інтервалах, ділимо на 10 000, щоб отримати мс. Результат дописується в bench_results.csv.</aside>
+</section>
+<section id="apicmp" class="alt">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Windows ⇄ Linux</p></div><h2>Порівняння системних API</h2></div>
+<table>
+<tr><th style="width:400px">Задача</th><th><span style="color:#5EEAD4">Windows</span> · реалізовано</th><th><span style="color:#FB923C">Linux</span> · аналог</th></tr>
+<tr><td class="k">Створити канал</td><td class="mono">CreatePipe + SetHandleInformation</td><td class="mono" style="color:#FDBA74">pipe() / pipe2(O_CLOEXEC)</td></tr>
+<tr><td class="k">Дочірній процес зі stdin/stdout</td><td class="mono">CreateProcessW + STARTF_USESTDHANDLES</td><td class="mono" style="color:#FDBA74">fork() + dup2() + execl()</td></tr>
+<tr><td class="k">Обмін і розрив каналу</td><td class="mono">ReadFile / WriteFile, ERROR_BROKEN_PIPE</td><td class="mono" style="color:#FDBA74">read / write, EOF = 0, EPIPE</td></tr>
+<tr><td class="k">Код завершення помічника</td><td class="mono">WaitForSingleObject, GetExitCodeProcess</td><td class="mono" style="color:#FDBA74">waitpid, WIFEXITED / WEXITSTATUS</td></tr>
+<tr><td class="k">Сокети: старт і закриття</td><td class="mono">WSAStartup, SOCKET, closesocket, WSACleanup</td><td class="mono" style="color:#FDBA74">int fd, close()</td></tr>
+<tr><td class="k">Запис у розірване з’єднання</td><td class="mono">send → SOCKET_ERROR, WSAGetLastError</td><td class="mono" style="color:#FDBA74">SIGPIPE → send(…, MSG_NOSIGNAL)</td></tr>
+<tr><td class="k">Не успадковувати сокет</td><td class="mono">WSA_FLAG_NO_HANDLE_INHERIT</td><td class="mono" style="color:#FDBA74">SOCK_CLOEXEC / FD_CLOEXEC</td></tr>
+<tr><td class="k">CPU процесу</td><td class="mono">GetProcessTimes (kernel + user)</td><td class="mono" style="color:#FDBA74">clock_gettime(CLOCK_PROCESS_CPUTIME_ID)</td></tr>
+<tr><td class="k">RAM процесу</td><td class="mono">GetProcessMemoryInfo → WorkingSetSize</td><td class="mono" style="color:#FDBA74">/proc/self/status → VmRSS</td></tr>
+</table>
+<p class="num">13 / 17</p>
+<div class="prog" style="width:1468px"></div>
+<aside>Головна різниця: у Windows дочірній процес створюється одним викликом CreateProcessW, а успадкування задається прапорцем на HANDLE; у Linux — fork+dup2+exec і прапорець CLOEXEC на дескрипторі.</aside>
+</section>
+<section id="tests13">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Тести T1–T3</p></div><h2>Контрольний сценарій EventHub</h2></div>
+<div class="row">
+<div style="flex:1;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#7DD3FC"><p style="font-size:24px">T1</p></div><p style="flex:1;color:#F1F5FB">A, B, C одночасно; PROBE від кожного</p><p class="mono" style="width:470px">RES;2;OK;tokA / tokB / tokC</p></div><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#A78BFA"><p style="font-size:24px">A</p></div><p style="flex:1;color:#F1F5FB">SUB TEMP · B: SUB BUILD</p><p class="mono" style="width:470px">OK;SUBSCRIBED;…</p></div><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#A78BFA"><p style="font-size:24px">C</p></div><p style="flex:1;color:#F1F5FB">PUB E1 TEMP 21 · E2 BUILD OK · E3 TEMP 23</p><p class="mono" style="width:470px">A ← E1, E3 · B ← E2</p></div><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#A78BFA"><p style="font-size:24px">A</p></div><p style="flex:1;color:#F1F5FB">UNSUB TEMP · C: PUB E4 TEMP 25</p><p class="mono" style="width:470px">A не отримує E4</p></div><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#A78BFA"><p style="font-size:24px">C</p></div><p style="flex:1;color:#F1F5FB">PUB E2 BUILD OK (повтор)</p><p class="mono" style="width:470px">ERR;DUPLICATE</p></div><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#A78BFA"><p style="font-size:24px">C</p></div><p style="flex:1;color:#F1F5FB">STATS</p><p class="mono" style="width:470px">TEMP=3,BUILD=1,SUBS=1</p></div><div style="display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="av" style="width:56px;height:56px;background:#7DD3FC"><p style="font-size:24px">T3</p></div><p style="flex:1;color:#F1F5FB">A і B одночасно PUB E5 · C: PROBE</p><p class="mono" style="width:470px">PUBLISHED + ERR;BUSY</p></div></div>
+<div class="side" style="width:540px">
+<div class="code"><p class="cap">events.csv — 4 унікальні записи</p>
+<p>E1,TEMP,21,1797432722905</p>
+<p>E2,BUILD,OK,1797432722906</p>
+<p>E3,TEMP,23,1797432722907</p>
+<p>E4,TEMP,25,1797432722953</p></div>
+<div class="code"><p class="cap">journal_broker_32.csv (без timestamp;pid)</p>
+<p>broker;A;E1;DELIVER TEMP;SENT</p>
+<p>broker;B;E2;DELIVER BUILD;SENT</p>
+<p>broker;A;E3;DELIVER TEMP;SENT</p>
+<p>broker;C;8;PUB E2;ERR|DUPLICATE</p></div>
+<div style="display:flex;align-items:center;gap:14px"><p class="pass">48 / 48 PASS</p><p style="font-size:24px">python tests\run_tests.py --t7</p></div>
+</div>
+</div>
+<p class="num">14 / 17</p>
+<div class="prog" style="width:1581px"></div>
+<aside>Push приходить без POLL. Порядок подій одного видавця зберігається, бо видавець має лише один незавершений запит. У журналі видно кожну доставку.</aside>
+</section>
+<section id="tests46" class="alt">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Тести T4–T6</p></div><h2>Помилки не зупиняють інші сеанси</h2></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1"><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#A78BFA">T4</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Валідація</h3><p><span class="mono">RAW REQ;7;A;FOO</span> → UNKNOWN_OP</p><p><span class="mono">SUB WEATHER</span> → BAD_REQUEST</p><p><span class="mono">RAW hello world</span> → RES;0;ERR;BAD_REQUEST</p><p>другий id A → ERR;DUPLICATE</p><p style="color:#F1F5FB;font-weight:700">Сеанс A працює далі.</p></div><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#A78BFA">T5</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Розрив зв’язку</h3><p>Client B: <span class="mono">ABRUPT</span> — closesocket без QUIT</p><p>Broker: recv() == 0 → cleanup(): сеанс і підписки видалено</p><p><span class="mono">SESSION_END;EOF_WITHOUT_QUIT</span></p><p style="color:#F1F5FB;font-weight:700">STATS → SUBS=1, C працює.</p></div><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#FBBF24">T6</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Падіння помічника</h3><p><span class="mono">taskkill /F /PID 264</span></p><p>WriteFile → error 232, ReadFile → ERROR_BROKEN_PIPE</p><p><span class="mono">HELPER_FAIL → ERR;HELPER_ERROR</span></p><p style="color:#F1F5FB;font-weight:700">Без зависання; E7 не в events.csv.</p></div></div>
+<p class="num">15 / 17</p>
+<div class="prog" style="width:1694px"></div>
+<aside>T5 і T6 показують, що broker виявляє розрив обох транспортів: TCP через recv == 0, канал через broken pipe.</aside>
+</section>
+<section id="perf">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who" style="--acc:#FB7185"><p class="chip">T7 · Продуктивність</p></div><h2>1, 5, 10 клієнтів × 50 PROBE</h2></div>
+<table style="font-size:28px">
+<tr><th>N</th><th>S / E</th><th>T, с</th><th>RTT, мс</th><th>S/T, зап./с</th><th>CPU, мс (%)</th><th>RAM, КБ</th></tr>
+<tr><td class="k" style="font-size:28px">1</td><td style="font-size:28px">50 / 0</td><td style="font-size:28px">0.029</td><td style="font-size:28px;color:#FB7185;font-weight:800">0.58</td><td style="font-size:28px">1 728</td><td style="font-size:28px">0 (0%)</td><td style="font-size:28px">11 392</td></tr>
+<tr><td class="k" style="font-size:28px">5</td><td style="font-size:28px">250 / 0</td><td style="font-size:28px">0.099</td><td style="font-size:28px;color:#FB7185;font-weight:800">1.91</td><td style="font-size:28px">2 537</td><td style="font-size:28px">10 (10%)</td><td style="font-size:28px">15 452</td></tr>
+<tr><td class="k" style="font-size:28px">10</td><td style="font-size:28px">500 / 0</td><td style="font-size:28px">0.200</td><td style="font-size:28px;color:#FB7185;font-weight:800">3.91</td><td style="font-size:28px">2 500</td><td style="font-size:28px">20 (10%)</td><td style="font-size:28px">20 624</td></tr>
+</table>
+<div style="display:flex;gap:40px;margin-top:32px">
+<div class="tile" style="width:820px;gap:16px"><h3 style="color:#FB7185">Середній RTT росте майже лінійно</h3><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=1</p><div class="barv" style="width:83px;background:#FB7185;animation-delay:0.3s"></div><p style="font-size:24px;color:#F1F5FB">0.58 мс</p></div><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=5</p><div class="barv" style="width:274px;background:#FB7185;animation-delay:0.5s"></div><p style="font-size:24px;color:#F1F5FB">1.91 мс</p></div><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=10</p><div class="barv" style="width:560px;background:#FB7185;animation-delay:0.7s"></div><p style="font-size:24px;color:#F1F5FB">3.91 мс</p></div></div>
+<div class="col" style="flex:1">
+<div class="card"><h3 style="color:#FB7185">Чому</h3><p>Усі PROBE ідуть через один канал до одного Archive, pipe_mu пропускає по одному запиту. Пропускна здатність насичується вже при N≈5.</p></div>
+<div class="card"><h3 style="color:#FB7185">Пам’ять і CPU</h3><p>Working Set росте з кількістю з’єднань (≈1 МБ на клієнта) і стабільний під час серії. CPU має похибку кванта ≈10–16 мс.</p></div>
+</div>
+</div>
+<p class="foot">[Контрольний прогін у Wine. Замініть числами з bench_results.csv, отриманими на Windows.]</p>
+<p class="num">16 / 17</p>
+<div class="prog" style="width:1807px"></div>
+<aside>Синхронний обмін з одним помічником — вузьке місце. Покращення: пул помічників або асинхронний конвеєр запитів у канал.</aside>
+</section>
+<section id="summary" style="background:linear-gradient(135deg,#0B0F1A 0%,#1A1440 55%,#3A1530 100%)">
+<div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
+<div class="head"><div class="who"><p class="chip">Висновки</p></div><h2 class="grad">Дві реальні IPC-моделі, конкурентні клієнти, контрольовані відмови</h2></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+<div class="tile" style="background:rgba(11,15,26,.55);gap:12px"><div class="av" style="background:#3DDBD9"><p>ДО</p></div><h3 style="font-size:28px">Думіндяк Олександр</h3><p style="font-size:24px;color:#E2E8F0">CreatePipe + CreateProcessW, потік на клієнта, три рівні блокувань, HELPER_ERROR і SO_SNDTIMEO.</p></div>
+<div class="tile" style="background:rgba(11,15,26,.55);gap:12px"><div class="av" style="background:#A78BFA"><p>КО</p></div><h3 style="font-size:28px">Ковальчук Олександра</h3><p style="font-size:24px;color:#E2E8F0">Framing до \n, send_all, reader_thread з condition_variable, RAW і ABRUPT.</p></div>
+<div class="tile" style="background:rgba(11,15,26,.55);gap:12px"><div class="av" style="background:#FBBF24"><p>ЯА</p></div><h3 style="font-size:28px">Ярема Анна</h3><p style="font-size:24px;color:#E2E8F0">Чистий протокол у stdout, flush перед ACK, дедуплікація, вихід по EOF.</p></div>
+<div class="tile" style="background:rgba(11,15,26,.55);gap:12px"><div class="av" style="background:#FB7185"><p>ГБ</p></div><h3 style="font-size:28px">Гордій Богдан</h3><p style="font-size:24px;color:#E2E8F0">Бар’єр, RTT на steady_clock, GetProcessTimes і WorkingSetSize, тести T1–T7.</p></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px">
+<p style="color:#F1F5FB;font-size:28px"><b>Межі повідомлень</b> — справа застосунку: TCP і pipe передають лише байти.</p>
+<p style="color:#F1F5FB;font-size:28px"><b>Жодного mutex під час I/O</b>: стан, канал і кожен сокет мають власне блокування.</p>
+<p style="color:#F1F5FB;font-size:28px"><b>Відмову видно через EOF</b>, тому кожен зайвий HANDLE треба закрити.</p>
+</div>
+<p style="margin-top:auto;font-family:Unbounded,Arial,sans-serif;font-size:34px;color:#F1F5FB;font-weight:700">Готові до живої демонстрації: 5 PID і зміни власного коду →</p>
+<p class="num">17 / 17</p>
+<div class="prog" style="width:1920px"></div>
+<aside>Кожен учасник коротко підсумовує свою частину. Далі — демонстрація.</aside>
+</section>
+</div>
+<div id="notes"></div><div id="hud"><button id="bp">◀</button><button id="bn">▶</button><button id="bt" title="Нотатки доповідача (N)">N</button><button id="bf" title="Повний екран (F)">⛶</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],st=document.getElementById('stage');let i=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`}
+function go(n){n=Math.max(0,Math.min(S.length-1,n));S[i].classList.remove('on');i=n;const s=S[i];
+/* перезапуск CSS/SVG-анімацій */const c=s.cloneNode(true);s.replaceWith(c);S[i]=c;c.classList.add('on');bind(c);
+location.hash=c.id;notes()}
+function notes(){const a=S[i].querySelector('aside');nt.textContent=a?a.textContent:''}
+const nt=document.getElementById('notes');bt.onclick=()=>nt.classList.toggle('on');
+function bind(s){s.querySelectorAll('.badge').forEach(b=>{const m=b.textContent.match(/Слайд\S*\s+(\d+)/);if(m){b.title='Перейти до слайду '+m[1];b.onclick=()=>go(+m[1]-1)}})}
+S.forEach(bind);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key))go(i+1);else if(['ArrowLeft','PageUp','Backspace'].includes(e.key))go(i-1);else if(e.key=='Home')go(0);else if(e.key=='End')go(S.length-1);else if(e.key=='f')full();else if(e.key=='n')nt.classList.toggle('on')});
+addEventListener('click',e=>{if(e.target.closest('.badge,#hud,#notes'))return;go(e.clientX>innerWidth/3?i+1:i-1)});
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+bp.onclick=()=>go(i-1);bn.onclick=()=>go(i+1);bf.onclick=full;
+addEventListener('resize',fit);fit();const h=S.findIndex(s=>'#'+s.id==location.hash);S[0].classList.add('on');if(h>0)go(h);else notes();
+</script></body></html>
