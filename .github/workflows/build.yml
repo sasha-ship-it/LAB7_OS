@@ -1,0 +1,19 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile
+        shell: cmd
+        run: |
+          cl /std:c++17 /EHsc /O2 broker.cpp Ws2_32.lib
+          cl /std:c++17 /EHsc /O2 archive.cpp
+          cl /std:c++17 /EHsc /O2 client.cpp Ws2_32.lib
+          cl /std:c++17 /EHsc /O2 bench.cpp Ws2_32.lib Psapi.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: "*.exe"
