@@ -3,7 +3,7 @@
 **Тема:** Організація взаємодії між процесами. Проєкт.
 **Варіант 1:** Служба подій та підписок EventHub.
 **Команда:** Студент 1 — Думіндяк Олександр, Студент 2 — Ковальчук Олександра, Студент 3 — Ярема Анна, Студент 4 — Гордій Богдан (група ____).
-**ОС і засоби:** Windows 10/11, C++17, MSVC (Visual Studio ____) / MinGW-w64, Win32 API + Winsock2.
+**ОС і засоби:** Windows 11 Pro 26H2 (збірка 26300.10251), C++17, Visual Studio Community 2022 17.14.13 (MSVC 19.44.35215, x64); збірка в CI: GitHub Actions windows-latest. Win32 API + Winsock2, Python 3.14.7 для автотестів.
 **Репозиторій:** https://github.com/sasha-ship-it/LAB7_OS
 
 **Мета.** Оволодіти механізмами IPC. Навчитися проєктувати та реалізовувати обмін повідомленнями між
@@ -30,7 +30,7 @@ archive, A, B і C. Клієнти підписуються на теми TEMP/B
 | Запуск помічника з перенаправленням | `CreateProcessW`, `STARTUPINFOW{STARTF_USESTDHANDLES, hStdInput, hStdOutput, hStdError}`, `bInheritHandles=TRUE` | `fork()` → `dup2(cmd[0],0)`, `dup2(rep[1],1)` → `execl()` |
 | Обмін каналом | `ReadFile`/`WriteFile`, `ERROR_BROKEN_PIPE` | `read`/`write`, EOF = 0, `EPIPE`/`SIGPIPE` |
 | Завершення помічника | `CloseHandle(write end)` → EOF, `WaitForSingleObject`, `GetExitCodeProcess`, `TerminateProcess` | `close`, `waitpid`, `WIFEXITED/WEXITSTATUS`, `kill` |
-| Сокети | `WSAStartup`, `WSASocketW(..., WSA_FLAG_NO_HANDLE_INHERIT)`, `bind`, `listen`, `accept`, `send/recv`, `closesocket`, `WSACleanup` | `socket(..., SOCK_CLOEXEC)`, `bind`, `listen`, `accept4`, `send(MSG_NOSIGNAL)/recv`, `close` |
+| Сокети | `WSAStartup`, `WSASocketW(..., WSA_FLAG_OVERLAPPED \| WSA_FLAG_NO_HANDLE_INHERIT)`, `bind`, `listen`, `accept`, `send/recv`, `closesocket`, `WSACleanup` | `socket(..., SOCK_CLOEXEC)`, `bind`, `listen`, `accept4`, `send(MSG_NOSIGNAL)/recv`, `close` |
 | Тайм-аут запису | `SO_SNDTIMEO` (DWORD, мс), помилка `WSAETIMEDOUT` | `SO_SNDTIMEO` (`timeval`), `EAGAIN` |
 | Зупинка сервера | `SetConsoleCtrlHandler` (Ctrl+C) | `sigaction(SIGINT/SIGTERM)` |
 | CPU / RAM процесу | `GetProcessTimes`, `GetProcessMemoryInfo` (WorkingSetSize) | `/proc/<pid>/stat`, `clock_gettime(CLOCK_PROCESS_CPUTIME_ID)`, VmRSS |
@@ -63,8 +63,12 @@ archive, A, B і C. Клієнти підписуються на теми TEMP/B
 
 ## 5. Інтеграційні тести T1–T7
 
-Автоматичний запуск: `python tests\run_tests.py --bin build --t7`. Під час перевірки в середовищі Wine
-результат був **48/48 PASS** (`docs/results/test_report.txt`). **Повторіть на Windows і вставте свій вивід.**
+Автоматичний запуск на Windows 11 (17.12.2026): `python tests\run_tests.py --bin . --port 50717 --t7`.
+Результат: **48 PASS, 0 FAIL**.
+
+PID під час T1–T6: broker 23156, archive 37424, A 38548, B 2164, C 40172 (5 процесів одночасно).
+
+Перший прогін на Windows виявив зависання в T2 після `PUB E1`. Причина та виправлення описані в п. 5.1.
 
 | Тест | Очікуваний результат | Фактичний результат |
 |---|---|---|
@@ -76,23 +80,44 @@ archive, A, B і C. Клієнти підписуються на теми TEMP/B
 | T6 Помічник | taskkill archive.exe; PROBE/PUB → HELPER_ERROR без зависання; STATS працює | `ERR;HELPER_ERROR`; `HELPER_FAIL` у журналі; E7 немає в events.csv |
 | T7 Навантаження | 1/5/10 клієнтів × 50 PROBE, S+E = 50·N | E = 0 в усіх серіях |
 
+### 5.1. Знайдена помилка: зависання broker на PUB
+
+**Симптом.** У T2 видавець C отримав відповідь на `PUB E1`, а `PUB E2` вже не оброблявся. Broker не писав
+помилок. У Wine тести проходили, а на справжній Windows ні.
+
+**Причина.** Слухаючий сокет створювався `WSASocketW(..., WSA_FLAG_NO_HANDLE_INHERIT)` без
+`WSA_FLAG_OVERLAPPED`. Сокети, які повертає `accept`, успадковують ці атрибути. Для неперекривного
+(non-overlapped) сокета Windows виконує операції вводу-виводу послідовно. Потік клієнта A весь час
+блокується в `recv` на своєму сокеті, тому `send` події `EVT` для A з потоку клієнта C чекає, поки
+цей `recv` завершиться. Потік C зависає разом зі своїм наступним запитом. Функція `socket()` створює
+перекривні сокети за замовчуванням, тому `client.cpp` і `bench.cpp`, які використовують `socket()`, цієї помилки не мають.
+
+**Виправлення** (один рядок у `main`):
+```cpp
+g_listen = WSASocketW(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0,
+                      WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
+```
+**Перевірка.** Той самий код без виправлення, зібраний тим самим компілятором, зависає на T2. З виправленням
+результат 48/48 PASS.
+
 ## 6. Дослідження продуктивності (T7)
 
-**Цю таблицю потрібно заповнити результатами з власного Windows-комп'ютера** (`bench_results.csv`).
-Нижче для орієнтиру наведено контрольний прогін у Wine (Linux, 4 vCPU). Тамтешня емуляція Win32
-повільніша за рідну Windows, тому числа лише показують, що вимірювання працює.
+Windows 11 Pro 26H2 (нативно), Release `/O2`, MSVC 19.44, M = 50 PROBE на клієнта, `bench.exe` (`bench_results.csv`).
+Broker перед кожною серією запускався заново.
 
 | N | S/E | T, с | RTT сер., мс | S/T, зап./с | CPU, мс | CPU% | RAM, КБ |
 |---|---|---|---|---|---|---|---|
-| 1 | 50/0 | 0.029 | 0.58 | 1 728 | 0 | 0 | 11 392 |
-| 5 | 250/0 | 0.099 | 1.91 | 2 537 | 10 | 10 | 15 452 |
-| 10 | 500/0 | 0.200 | 3.91 | 2 500 | 20 | 10 | 20 624 |
+| 1 | 50/0 | 0.0045 | 0.090 | 11 056.8 | 0.0 | 0.0 | 5 348 |
+| 5 | 250/0 | 0.0070 | 0.132 | 35 463.0 | 15.6 | 221.6 | 5 476 |
+| 10 | 500/0 | 0.0195 | 0.372 | 25 622.1 | 125.0 | 640.6 | 5 632 |
 
-**Висновки (перевірте на своїх числах).** RTT зростає майже лінійно з N, бо кожен PROBE проходить через
-один канал до archive. Обмін у цьому каналі серіалізований `pipe_mu`, тож синхронний обмін з одним
-помічником стає вузьким місцем. Пропускна здатність насичується вже при N≈5. Робочий набір broker зростає
-разом з кількістю з'єднань (стеки потоків і буфери сеансів). Для коротких серій час CPU має похибку
-порядку кванта планувальника (≈10–16 мс), тому варто повторити вимірювання 3 рази й усереднити.
+**Висновки.** Помилок і тайм-аутів немає (E = 0). Середній RTT росте з N: 0,090 → 0,132 → 0,372 мс, бо
+всі PROBE проходять через один канал до archive, а `pipe_mu` пропускає по одному запиту. Пропускна здатність
+зросла від N = 1 до N = 5 (клієнти чекають паралельно), але при N = 10 впала, тобто синхронний обмін з одним
+помічником став вузьким місцем. Робочий набір broker майже не змінюється (5,3–5,6 МБ, приріст ≈ 28 КБ на
+з'єднання). Кожна серія триває лише мілісекунди, а лічильник CPU у Windows має крок ≈ 15,6 мс, тому CPU і CPU%
+дуже приблизні: 0 для N = 1 означає «менше одного кроку». CPU% рахується відносно одного ядра і може
+перевищувати 100 %. Для точніших чисел варто збільшити M або повторити серії й усереднити.
 
 ## 7. Внесок учасників
 
