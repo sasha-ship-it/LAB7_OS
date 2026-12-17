@@ -1,0 +1,7 @@
+build/
+run/
+*.obj
+journal_*.csv
+events.csv
+bench_results.csv
+*.exe
