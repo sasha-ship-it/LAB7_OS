@@ -541,7 +541,10 @@ int main(int argc, char** argv) {
     std::cout << "Archive PID: " << g_archive.pid() << std::endl;
 
     // WSA_FLAG_NO_HANDLE_INHERIT — сокет не успадковується дочірніми процесами.
-    g_listen = WSASocketW(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, WSA_FLAG_NO_HANDLE_INHERIT);
+    // WSA_FLAG_OVERLAPPED обов'язковий: без нього Windows виконує операції з сокетом по черзі,
+    // і send (EVT з потоку іншого клієнта) чекає, поки завершиться blocking recv цього клієнта.
+    // Сокети з accept() успадковують ці атрибути від g_listen.
+    g_listen = WSASocketW(AF_INET, SOCK_STREAM, IPPROTO_TCP, nullptr, 0, WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
     if (g_listen == INVALID_SOCKET) {
         std::cerr << "socket failed: " << WSAGetLastError() << "\n";
         g_archive.stop();

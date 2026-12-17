@@ -136,19 +136,19 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <path d="M1420 223 L1490 223" stroke="#7C88A3" marker-end="url(#ah)"/>
 </g>
 <g font-family="Manrope, Arial, sans-serif">
-<rect x="20" y="20" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="56" font-size="28" font-weight="800" fill="#F1F5FB">Client A</text><text x="44" y="86" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 276</text>
-<rect x="20" y="140" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="176" font-size="28" font-weight="800" fill="#F1F5FB">Client B</text><text x="44" y="206" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 284</text>
-<rect x="20" y="260" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="296" font-size="28" font-weight="800" fill="#F1F5FB">Client C</text><text x="44" y="326" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 292</text>
+<rect x="20" y="20" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="56" font-size="28" font-weight="800" fill="#F1F5FB">Client A</text><text x="44" y="86" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 38548</text>
+<rect x="20" y="140" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="176" font-size="28" font-weight="800" fill="#F1F5FB">Client B</text><text x="44" y="206" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 2164</text>
+<rect x="20" y="260" width="230" height="80" rx="16" fill="#151C31" stroke="#A78BFA" stroke-width="3"/><text x="44" y="296" font-size="28" font-weight="800" fill="#F1F5FB">Client C</text><text x="44" y="326" font-size="22" fill="#A78BFA" font-family="JetBrains Mono, monospace">PID 40172</text>
 <rect x="20" y="370" width="230" height="60" rx="16" fill="#151C31" stroke="#FB7185" stroke-width="3" stroke-dasharray="8 6"/><text x="44" y="408" font-size="24" font-weight="800" fill="#FB7185">bench L1…L10</text>
 <rect x="600" y="120" width="300" height="210" rx="22" fill="#0B0F1A" stroke="#3DDBD9" stroke-width="4"/>
 <text x="630" y="172" font-size="36" font-weight="800" fill="#3DDBD9" font-family="Unbounded, Arial, sans-serif">BROKER</text>
-<text x="630" y="206" font-size="22" fill="#AEB9CF" font-family="JetBrains Mono, monospace">PID 32</text>
+<text x="630" y="206" font-size="22" fill="#AEB9CF" font-family="JetBrains Mono, monospace">PID 23156</text>
 <text x="630" y="250" font-size="22" fill="#F1F5FB">accept → std::thread</text>
 <text x="630" y="282" font-size="22" fill="#F1F5FB">на кожного клієнта</text>
 <text x="630" y="314" font-size="22" fill="#F1F5FB">стан під g_state_mu</text>
 <rect x="1180" y="140" width="240" height="170" rx="22" fill="#0B0F1A" stroke="#FBBF24" stroke-width="4"/>
 <text x="1206" y="192" font-size="30" font-weight="800" fill="#FBBF24" font-family="Unbounded, Arial, sans-serif">ARCHIVE</text>
-<text x="1206" y="226" font-size="22" fill="#AEB9CF" font-family="JetBrains Mono, monospace">PID 264</text>
+<text x="1206" y="226" font-size="22" fill="#AEB9CF" font-family="JetBrains Mono, monospace">PID 37424</text>
 <text x="1206" y="266" font-size="22" fill="#F1F5FB">дочірній процес</text>
 <text x="1206" y="294" font-size="22" fill="#F1F5FB">broker</text>
 <rect x="1490" y="180" width="170" height="86" rx="14" fill="#151C31" stroke="#7C88A3" stroke-width="2"/><text x="1510" y="216" font-size="22" fill="#F1F5FB" font-family="JetBrains Mono, monospace">events.csv</text><text x="1510" y="248" font-size="20" fill="#AEB9CF">flush → ACK</text>
@@ -561,7 +561,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <p>E2,BUILD,OK,1797432722906</p>
 <p>E3,TEMP,23,1797432722907</p>
 <p>E4,TEMP,25,1797432722953</p></div>
-<div class="code"><p class="cap">journal_broker_32.csv (без timestamp;pid)</p>
+<div class="code"><p class="cap">journal_broker_23156.csv (без timestamp;pid)</p>
 <p>broker;A;E1;DELIVER TEMP;SENT</p>
 <p>broker;B;E2;DELIVER BUILD;SENT</p>
 <p>broker;A;E3;DELIVER TEMP;SENT</p>
@@ -576,7 +576,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <section id="tests46" class="alt">
 <div class="glow" style="width:700px;height:700px;right:-220px;top:-260px;background:#7DD3FC"></div>
 <div class="head"><div class="who"><p class="chip">Тести T4–T6</p></div><h2>Помилки не зупиняють інші сеанси</h2></div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1"><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#A78BFA">T4</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Валідація</h3><p><span class="mono">RAW REQ;7;A;FOO</span> → UNKNOWN_OP</p><p><span class="mono">SUB WEATHER</span> → BAD_REQUEST</p><p><span class="mono">RAW hello world</span> → RES;0;ERR;BAD_REQUEST</p><p>другий id A → ERR;DUPLICATE</p><p style="color:#F1F5FB;font-weight:700">Сеанс A працює далі.</p></div><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#A78BFA">T5</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Розрив зв’язку</h3><p>Client B: <span class="mono">ABRUPT</span> — closesocket без QUIT</p><p>Broker: recv() == 0 → cleanup(): сеанс і підписки видалено</p><p><span class="mono">SESSION_END;EOF_WITHOUT_QUIT</span></p><p style="color:#F1F5FB;font-weight:700">STATS → SUBS=1, C працює.</p></div><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#FBBF24">T6</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Падіння помічника</h3><p><span class="mono">taskkill /F /PID 264</span></p><p>WriteFile → error 232, ReadFile → ERROR_BROKEN_PIPE</p><p><span class="mono">HELPER_FAIL → ERR;HELPER_ERROR</span></p><p style="color:#F1F5FB;font-weight:700">Без зависання; E7 не в events.csv.</p></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1"><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#A78BFA">T4</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Валідація</h3><p><span class="mono">RAW REQ;7;A;FOO</span> → UNKNOWN_OP</p><p><span class="mono">SUB WEATHER</span> → BAD_REQUEST</p><p><span class="mono">RAW hello world</span> → RES;0;ERR;BAD_REQUEST</p><p>другий id A → ERR;DUPLICATE</p><p style="color:#F1F5FB;font-weight:700">Сеанс A працює далі.</p></div><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#A78BFA">T5</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Розрив зв’язку</h3><p>Client B: <span class="mono">ABRUPT</span> — closesocket без QUIT</p><p>Broker: recv() == 0 → cleanup(): сеанс і підписки видалено</p><p><span class="mono">SESSION_END;EOF_WITHOUT_QUIT</span></p><p style="color:#F1F5FB;font-weight:700">STATS → SUBS=1, C працює.</p></div><div class="tile" style="gap:14px;padding:32px"><div style="display:flex;align-items:center;justify-content:space-between"><p class="big" style="color:#FBBF24">T6</p><p class="pass">PASS</p></div><h3 style="font-size:32px">Падіння помічника</h3><p><span class="mono">taskkill /F /PID 37424</span></p><p>WriteFile → error 232, ReadFile → ERROR_BROKEN_PIPE</p><p><span class="mono">HELPER_FAIL → ERR;HELPER_ERROR</span></p><p style="color:#F1F5FB;font-weight:700">Без зависання; E7 не в events.csv.</p></div></div>
 <p class="num">15 / 17</p>
 <div class="prog" style="width:1694px"></div>
 <aside>T5 і T6 показують, що broker виявляє розрив обох транспортів: TCP через recv == 0, канал через broken pipe.</aside>
@@ -586,18 +586,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <div class="head"><div class="who" style="--acc:#FB7185"><p class="chip">T7 · Продуктивність</p></div><h2>1, 5, 10 клієнтів × 50 PROBE</h2></div>
 <table style="font-size:28px">
 <tr><th>N</th><th>S / E</th><th>T, с</th><th>RTT, мс</th><th>S/T, зап./с</th><th>CPU, мс (%)</th><th>RAM, КБ</th></tr>
-<tr><td class="k" style="font-size:28px">1</td><td style="font-size:28px">50 / 0</td><td style="font-size:28px">0.029</td><td style="font-size:28px;color:#FB7185;font-weight:800">0.58</td><td style="font-size:28px">1 728</td><td style="font-size:28px">0 (0%)</td><td style="font-size:28px">11 392</td></tr>
-<tr><td class="k" style="font-size:28px">5</td><td style="font-size:28px">250 / 0</td><td style="font-size:28px">0.099</td><td style="font-size:28px;color:#FB7185;font-weight:800">1.91</td><td style="font-size:28px">2 537</td><td style="font-size:28px">10 (10%)</td><td style="font-size:28px">15 452</td></tr>
-<tr><td class="k" style="font-size:28px">10</td><td style="font-size:28px">500 / 0</td><td style="font-size:28px">0.200</td><td style="font-size:28px;color:#FB7185;font-weight:800">3.91</td><td style="font-size:28px">2 500</td><td style="font-size:28px">20 (10%)</td><td style="font-size:28px">20 624</td></tr>
+<tr><td class="k" style="font-size:28px">1</td><td style="font-size:28px">50 / 0</td><td style="font-size:28px">0.0045</td><td style="font-size:28px;color:#FB7185;font-weight:800">0.090</td><td style="font-size:28px">11 057</td><td style="font-size:28px">0 (0%)</td><td style="font-size:28px">5 348</td></tr>
+<tr><td class="k" style="font-size:28px">5</td><td style="font-size:28px">250 / 0</td><td style="font-size:28px">0.0070</td><td style="font-size:28px;color:#FB7185;font-weight:800">0.132</td><td style="font-size:28px">35 463</td><td style="font-size:28px">15.6 (222%)</td><td style="font-size:28px">5 476</td></tr>
+<tr><td class="k" style="font-size:28px">10</td><td style="font-size:28px">500 / 0</td><td style="font-size:28px">0.0195</td><td style="font-size:28px;color:#FB7185;font-weight:800">0.372</td><td style="font-size:28px">25 622</td><td style="font-size:28px">125 (641%)</td><td style="font-size:28px">5 632</td></tr>
 </table>
 <div style="display:flex;gap:40px;margin-top:32px">
-<div class="tile" style="width:820px;gap:16px"><h3 style="color:#FB7185">Середній RTT росте майже лінійно</h3><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=1</p><div class="barv" style="width:83px;background:#FB7185;animation-delay:0.3s"></div><p style="font-size:24px;color:#F1F5FB">0.58 мс</p></div><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=5</p><div class="barv" style="width:274px;background:#FB7185;animation-delay:0.5s"></div><p style="font-size:24px;color:#F1F5FB">1.91 мс</p></div><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=10</p><div class="barv" style="width:560px;background:#FB7185;animation-delay:0.7s"></div><p style="font-size:24px;color:#F1F5FB">3.91 мс</p></div></div>
+<div class="tile" style="width:820px;gap:16px"><h3 style="color:#FB7185">Середній RTT росте з N</h3><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=1</p><div class="barv" style="width:135px;background:#FB7185;animation-delay:0.3s"></div><p style="font-size:24px;color:#F1F5FB">0.090 мс</p></div><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=5</p><div class="barv" style="width:199px;background:#FB7185;animation-delay:0.5s"></div><p style="font-size:24px;color:#F1F5FB">0.132 мс</p></div><div style="display:flex;align-items:center;gap:20px"><p style="width:110px;font-family:Unbounded,Arial,sans-serif;font-size:24px;color:#F1F5FB">N=10</p><div class="barv" style="width:560px;background:#FB7185;animation-delay:0.7s"></div><p style="font-size:24px;color:#F1F5FB">0.372 мс</p></div></div>
 <div class="col" style="flex:1">
-<div class="card"><h3 style="color:#FB7185">Чому</h3><p>Усі PROBE ідуть через один канал до одного Archive, pipe_mu пропускає по одному запиту. Пропускна здатність насичується вже при N≈5.</p></div>
-<div class="card"><h3 style="color:#FB7185">Пам’ять і CPU</h3><p>Working Set росте з кількістю з’єднань (≈1 МБ на клієнта) і стабільний під час серії. CPU має похибку кванта ≈10–16 мс.</p></div>
+<div class="card"><h3 style="color:#FB7185">Чому</h3><p>Усі PROBE ідуть через один канал до одного Archive, pipe_mu пропускає по одному запиту. Пропускна здатність росте до N=5, а при N=10 падає.</p></div>
+<div class="card"><h3 style="color:#FB7185">Пам’ять і CPU</h3><p>Working Set майже сталий: 5,3–5,6 МБ. Крок лічильника CPU ≈15,6 мс, а серія триває кілька мс, тож CPU дуже приблизний.</p></div>
 </div>
 </div>
-<p class="foot">[Контрольний прогін у Wine. Замініть числами з bench_results.csv, отриманими на Windows.]</p>
+<p class="foot">[Windows 11 Pro 26H2, MSVC 19.44, Release /O2, bench.exe, 17.12.2026]</p>
 <p class="num">16 / 17</p>
 <div class="prog" style="width:1807px"></div>
 <aside>Синхронний обмін з одним помічником — вузьке місце. Покращення: пул помічників або асинхронний конвеєр запитів у канал.</aside>

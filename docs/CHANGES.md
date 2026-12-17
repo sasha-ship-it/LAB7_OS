@@ -38,3 +38,17 @@
 * **Не перевірено тут:** збирання в MSVC (`build_msvc.bat`) і запуск на справжній Windows. Зупинку брокера
   через Ctrl+C у Wine не тестували. Перед здачею потрібно запустити `build_msvc.bat` і `python tests\run_tests.py --bin build --t7`
   на Windows і заповнити Таблицю 19 своїми числами.
+
+## Виправлення після перевірки на Windows (17.12.2026)
+
+**Помилка.** На справжній Windows broker зависав у T2: видавець отримував відповідь на `PUB E1`, а `PUB E2`
+уже не оброблявся. У Wine цього не було, тому перша перевірка її не виявила.
+
+**Причина.** Слухаючий сокет створювався `WSASocketW(..., WSA_FLAG_NO_HANDLE_INHERIT)` без `WSA_FLAG_OVERLAPPED`,
+і клієнтські сокети з `accept` успадкували цю властивість. Операції з неперекривним сокетом Windows виконує по черзі,
+тож `send` події `EVT` клієнту A з потоку клієнта C чекав, поки завершиться blocking `recv` у потоці A.
+
+**Виправлення.** `broker.cpp`, `main`: `WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT`.
+
+**Перевірка на Windows 11 Pro 26H2, MSVC 19.44 (VS 2022 17.14.13).** Без виправлення T2 зависає, з виправленням
+`python tests\run_tests.py --t7` дає **48 PASS, 0 FAIL**. Числа T7 і PID внесено в `docs/REPORT.md`.
